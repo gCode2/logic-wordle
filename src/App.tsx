@@ -19,6 +19,14 @@ function App() {
     if(gameState.currentGuess.length >= gameState.wordLength){
       return;
     }
+
+    if(e.key === "Backspace"){
+      setGameState(prev=>({
+        ...prev,
+        currentGuess: [...prev.currentGuess.slice(0,-1)]
+      }))
+      return;
+    }
     
     setGameState(prev=>({
       ...prev,
