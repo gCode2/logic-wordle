@@ -14,26 +14,54 @@ const INIT_SETTINGS = {
 function App() {
   const [gameState, setGameState] = useState<GameStateType>(INIT_SETTINGS);
   
+  function validateGuess(){
+    setGameState(prev=>{
+      if(prev.currentGuess.length !== prev.wordLength){
+        return prev
+      }
+      if(prev.activeRow >= prev.guesses){
+        return prev;
+      }
+      return {
+        ...prev,
+        guessHistory: [
+          ...prev.guessHistory,
+          {
+            id: prev.activeRow,
+            guess: prev.currentGuess
+          }
+        ],
+        activeRow: prev.activeRow + 1,
+        currentGuess: []
+      }
+    })
+    
+    //fetch words from selected in-game language (PL/EN)
+  }
 
   function handleKeyDown(e: KeyboardEvent): void{
-    if(gameState.currentGuess.length >= gameState.wordLength){
+    if(e.key==="Enter"){
+      validateGuess();
       return;
     }
-
-    if(e.key === "Backspace"){
-      setGameState(prev=>({
+    setGameState(prev=>{
+      if(e.key === "Backspace"){
+        return {
+          ...prev,
+          currentGuess: prev.currentGuess.slice(0, -1)
+        };
+      }
+      if (!/^[a-zA-Z]$/.test(e.key)) {
+        return prev;
+      }
+      if (prev.currentGuess.length >= prev.wordLength) {
+        return prev;
+      }
+      return {
         ...prev,
-        currentGuess: [...prev.currentGuess.slice(0,-1)]
-      }))
-      return;
-    }
-    
-    setGameState(prev=>({
-      ...prev,
-      currentGuess: [...prev.currentGuess, e.key.toUpperCase()]
-    }))
-
-      
+        currentGuess: [...prev.currentGuess, e.key.toUpperCase()]
+      };
+    })
   }
   
   useEffect(()=>{
@@ -42,7 +70,7 @@ function App() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     }
-  }, [gameState])
+  }, [])
 
   return (
     <>
