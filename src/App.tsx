@@ -8,7 +8,22 @@ const INIT_SETTINGS = {
   wordLength: 5,
   guessHistory: [],
   currentGuess: [],
-  activeRow: 0
+  activeRow: 0,
+  targetWord: getRandomWord()
+}
+const WORDS = [
+  "APPLE",
+  "BISON",
+  "CHUNK",
+  "DROPS",
+  "ELVES",
+  "FIGHT",
+  "GNOME",
+  "HONKS"
+]
+
+function getRandomWord(){
+  return WORDS[Math.floor(Math.random()*WORDS.length)]
 }
 
 function App() {

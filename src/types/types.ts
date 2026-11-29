@@ -13,6 +13,7 @@ export type GameStateType = {
   }[];
   currentGuess: string[];
   activeRow: number;
+  targetWord: string;
 };
 
 export interface LetterBoxProps{
