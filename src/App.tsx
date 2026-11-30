@@ -3,14 +3,6 @@ import './App.css'
 import WordRow from './components/WordRow';
 import type { GameStateType } from './types/types';
 
-const INIT_SETTINGS = {
-  guesses: 8,
-  wordLength: 5,
-  guessHistory: [],
-  currentGuess: [],
-  activeRow: 0,
-  targetWord: getRandomWord()
-}
 const WORDS = [
   "APPLE",
   "BISON",
@@ -22,9 +14,21 @@ const WORDS = [
   "HONKS"
 ]
 
+
 function getRandomWord(){
   return WORDS[Math.floor(Math.random()*WORDS.length)]
 }
+
+const INIT_SETTINGS = {
+  guesses: 8,
+  wordLength: 5,
+  guessHistory: [],
+  currentGuess: [],
+  activeRow: 0,
+  targetWord: getRandomWord()
+}
+
+
 
 function App() {
   const [gameState, setGameState] = useState<GameStateType>(INIT_SETTINGS);
