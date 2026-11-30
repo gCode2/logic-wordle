@@ -33,29 +33,60 @@ const INIT_SETTINGS = {
 function App() {
   const [gameState, setGameState] = useState<GameStateType>(INIT_SETTINGS);
   
-  function validateGuess(){
-    setGameState(prev=>{
-      if(prev.currentGuess.length !== prev.wordLength){
-        return prev
-      }
-      if(prev.activeRow >= prev.guesses){
-        return prev;
-      }
-      return {
-        ...prev,
-        guessHistory: [
-          ...prev.guessHistory,
-          {
-            id: prev.activeRow,
-            guess: prev.currentGuess
-          }
-        ],
-        activeRow: prev.activeRow + 1,
-        currentGuess: []
-      }
-    })
-    
-    //fetch words from selected in-game language (PL/EN)
+  function validateGuess() {
+        setGameState(prev => {
+            if (
+                prev.currentGuess.length !== prev.wordLength ||
+                prev.activeRow >= prev.guesses
+            ) {
+                return prev;
+            }
+
+            const target = prev.targetWord.split("");
+            const remaining = [...target];
+
+            let correct = 0;
+            let present = 0;
+            let wrong = 0;
+
+            for (let i = 0; i < prev.currentGuess.length; i++) {
+                if (prev.currentGuess[i] === target[i]) {
+                    correct++;
+                    remaining[i] = "";
+                }
+            }
+
+            for (let i = 0; i < prev.currentGuess.length; i++) {
+                if (prev.currentGuess[i] === target[i]) continue;
+
+                const index = remaining.indexOf(prev.currentGuess[i]);
+
+                if (index !== -1) {
+                    present++;
+                    remaining[index] = "";
+                } else {
+                    wrong++;
+                }
+            }
+
+            return {
+                ...prev,
+                guessHistory: [
+                    ...prev.guessHistory,
+                    {
+                        id: prev.activeRow,
+                        guess: prev.currentGuess,
+                        guessStats: {
+                            correct,
+                            present,
+                            wrong
+                        }
+                    }
+                ],
+                activeRow: prev.activeRow + 1,
+                currentGuess: []
+            };
+    });
   }
 
   function handleKeyDown(e: KeyboardEvent): void{
@@ -103,17 +134,21 @@ function App() {
           </span>
         </section>
         <section className="flex flex-col gap-1">
-          {Array.from(Array(gameState.guesses)).map((_, index)=>(
+          {Array.from(Array(gameState.guesses)).map((_, index)=>{
 
+            const historyItem = gameState.guessHistory[index];
+            const guess = historyItem?.guess ?? (index === gameState.activeRow ? gameState.currentGuess : []);
+
+            return (
             <WordRow 
               key={index} 
               wordLength={gameState.wordLength} 
-              guess={
-                index < gameState.activeRow ? gameState.guessHistory[index].guess : index===gameState.activeRow ? gameState.currentGuess : []
-              }
+              guess={guess}
+              guessStats={historyItem?.guessStats}
             />
-
-          ))}
+            )
+          }
+          )}
         </section>
       </main>
     </>

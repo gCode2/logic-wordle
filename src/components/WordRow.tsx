@@ -2,7 +2,7 @@ import type { WordRowProps } from "../types/types";
 import LetterBox from "./LetterBox";
 import WordSuggestionRow from "./WordSuggestionRow";
 
-function WordRow({wordLength, guess}:WordRowProps){
+function WordRow({wordLength, guess, guessStats}:WordRowProps){
     return (
         <div className="flex flex-row gap-1">
             {
@@ -10,7 +10,10 @@ function WordRow({wordLength, guess}:WordRowProps){
                     <LetterBox key={index} letter={guess[index] ?? ''}/>
                 ))
             }
-            <WordSuggestionRow/>
+            
+            <WordSuggestionRow guessStats={guessStats ?? {correct: 0, present:0, wrong: 0}}/>
+            
+            
         </div>
     )
 }
